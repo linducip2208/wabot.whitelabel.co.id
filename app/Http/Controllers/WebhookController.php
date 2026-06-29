@@ -123,15 +123,6 @@ class WebhookController extends Controller
         $autoReply = $this->findAutoReply($session, $data['message']);
 
         if ($autoReply && $session->server) {
-            $lastReply = WaMessage::where('contact_id', $contact->id)
-                ->where('direction', 'out')
-                ->where('created_at', '>', now()->subSeconds(10))
-                ->exists();
-
-            if ($lastReply) {
-                Log::info("Auto-reply skipped (cooldown)", ['phone' => $normalizedPhone]);
-                return response()->json(['ok' => true, 'skipped' => 'cooldown']);
-            }
             $replyText = $this->spintax->process($autoReply->reply_message, [
                 'name' => $contact->name,
                 'phone' => $normalizedPhone,
